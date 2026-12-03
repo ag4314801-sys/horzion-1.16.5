@@ -1,6 +1,7 @@
 use std::io::{Cursor, Read, Write};
 
-use aes::cipher::KeyIvInit;
+use aes::cipher::generic_array::GenericArray;
+use aes::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit};
 use aes::Aes128;
 use flate2::read::ZlibDecoder;
 use flate2::write::ZlibEncoder;
@@ -13,8 +14,8 @@ use crate::ProtocolError;
 /// Vanilla 1.16.5 maximum compressed/uncompressed packet frame size (2 MiB).
 pub const MAX_PACKET_SIZE: usize = 2 * 1024 * 1024;
 
-type Aes128Cfb8Enc = cfb8::BufEncryptor<Aes128>;
-type Aes128Cfb8Dec = cfb8::BufDecryptor<Aes128>;
+type Aes128Cfb8Enc = cfb8::Encryptor<Aes128>;
+type Aes128Cfb8Dec = cfb8::Decryptor<Aes128>;
 
 /// Stateful Protocol 754 packet framer supporting Zlib compression and AES-128/CFB8 encryption.
 pub struct PacketFramer {
@@ -98,7 +99,9 @@ impl PacketFramer {
         out.extend_from_slice(&body);
 
         if let Some(enc) = self.encryptor.as_mut() {
-            enc.encrypt(&mut out);
+            for chunk in out.chunks_exact_mut(1) {
+                enc.encrypt_block_mut(GenericArray::from_mut_slice(chunk));
+            }
         }
 
         Ok(out)
@@ -133,7 +136,9 @@ impl PacketFramer {
         let mut frame = vec![0u8; packet_len as usize];
         reader.read_exact(&mut frame).await?;
         if let Some(dec) = self.decryptor.as_mut() {
-            dec.decrypt(&mut frame);
+            for chunk in frame.chunks_exact_mut(1) {
+                dec.decrypt_block_mut(GenericArray::from_mut_slice(chunk));
+            }
         }
 
         let raw = match self.compression_threshold {
@@ -182,7 +187,7 @@ impl PacketFramer {
         loop {
             reader.read_exact(&mut byte).await?;
             if let Some(dec) = self.decryptor.as_mut() {
-                dec.decrypt(&mut byte);
+                dec.decrypt_block_mut(GenericArray::from_mut_slice(&mut byte));
             }
             let b = byte[0];
             value |= ((b & 0x7F) as u32) << position;

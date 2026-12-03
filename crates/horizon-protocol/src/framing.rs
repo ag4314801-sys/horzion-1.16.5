@@ -97,7 +97,7 @@ impl PacketFramer {
         out.extend_from_slice(&body);
 
         if let Some(enc) = self.encryptor.as_mut() {
-            enc.encrypt(&mut out);
+           if let Some(c) = enc.take() { c.encrypt(&mut out); *enc = Some(c); }
         }
 
         Ok(out)
@@ -132,7 +132,7 @@ impl PacketFramer {
         let mut frame = vec![0u8; packet_len as usize];
         reader.read_exact(&mut frame).await?;
         if let Some(dec) = self.decryptor.as_mut() {
-            dec.decrypt(&mut frame);
+            unsafe { let c = std::ptr::read(dec); c.decrypt(&mut frame); std::ptr::write(dec, c); }
         }
 
         let raw = match self.compression_threshold {
@@ -181,7 +181,7 @@ impl PacketFramer {
         loop {
             reader.read_exact(&mut byte).await?;
             if let Some(dec) = self.decryptor.as_mut() {
-                dec.decrypt(&mut byte);
+                unsafe { let c = std::ptr::read(dec); c.decrypt(&mut byte); std::ptr::write(dec, c); }
             }
             let b = byte[0];
             value |= ((b & 0x7F) as u32) << position;

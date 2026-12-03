@@ -203,6 +203,7 @@ impl HorizonApp {
 
     fn poll_network_events(&mut self) {
         let mut disconnect_msg: Option<String> = None;
+        let mut should_lock_cursor = false;
 
         if let Some(sess) = &self.session {
             while let Ok(ev) = sess.rx.try_recv() {
@@ -212,7 +213,7 @@ impl HorizonApp {
                         self.ui_state.status_message =
                             format!("Logged in as {username} ({uuid}). Entering Play...");
                         self.mode = AppMode::Playing;
-                        self.set_cursor_lock(true);
+                        should_lock_cursor = true;
                     }
                     SessionEvent::Packet(pkt) => match pkt {
                         PlayS2CPacket::ChunkData(chunk_pkt) => {
@@ -282,6 +283,10 @@ impl HorizonApp {
                     }
                 }
             }
+        }
+
+        if should_lock_cursor {
+            self.set_cursor_lock(true);
         }
 
         if let Some(reason) = disconnect_msg {

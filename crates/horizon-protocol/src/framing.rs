@@ -1,6 +1,6 @@
 use std::io::{Cursor, Read, Write};
 
-use aes::cipher::{AsyncStreamCipher, KeyIvInit};
+use aes::cipher::KeyIvInit;
 use aes::Aes128;
 use flate2::read::ZlibDecoder;
 use flate2::write::ZlibEncoder;
@@ -13,8 +13,8 @@ use crate::ProtocolError;
 /// Vanilla 1.16.5 maximum compressed/uncompressed packet frame size (2 MiB).
 pub const MAX_PACKET_SIZE: usize = 2 * 1024 * 1024;
 
-type Aes128Cfb8Enc = cfb8::Encryptor<Aes128>;
-type Aes128Cfb8Dec = cfb8::Decryptor<Aes128>;
+type Aes128Cfb8Enc = cfb8::BufEncryptor<Aes128>;
+type Aes128Cfb8Dec = cfb8::BufDecryptor<Aes128>;
 
 /// Stateful Protocol 754 packet framer supporting Zlib compression and AES-128/CFB8 encryption.
 pub struct PacketFramer {
@@ -79,7 +79,8 @@ impl PacketFramer {
                     encoder.write_all(&inner)?;
                     let compressed = encoder.finish()?;
 
-                    let mut framed = Vec::with_capacity(varint_len(inner.len() as i32) + compressed.len());
+                    let mut framed =
+                        Vec::with_capacity(varint_len(inner.len() as i32) + compressed.len());
                     write_varint(&mut framed, inner.len() as i32)?;
                     framed.extend_from_slice(&compressed);
                     framed
@@ -97,7 +98,7 @@ impl PacketFramer {
         out.extend_from_slice(&body);
 
         if let Some(enc) = self.encryptor.as_mut() {
-           if let Some(c) = enc.take() { c.encrypt(&mut out); *enc = Some(c); }
+            enc.encrypt(&mut out);
         }
 
         Ok(out)
@@ -132,7 +133,7 @@ impl PacketFramer {
         let mut frame = vec![0u8; packet_len as usize];
         reader.read_exact(&mut frame).await?;
         if let Some(dec) = self.decryptor.as_mut() {
-            unsafe { let c = std::ptr::read(dec); c.decrypt(&mut frame); std::ptr::write(dec, c); }
+            dec.decrypt(&mut frame);
         }
 
         let raw = match self.compression_threshold {
@@ -181,7 +182,7 @@ impl PacketFramer {
         loop {
             reader.read_exact(&mut byte).await?;
             if let Some(dec) = self.decryptor.as_mut() {
-                unsafe { let c = std::ptr::read(dec); c.decrypt(&mut byte); std::ptr::write(dec, c); }
+                dec.decrypt(&mut byte);
             }
             let b = byte[0];
             value |= ((b & 0x7F) as u32) << position;

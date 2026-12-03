@@ -50,8 +50,8 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
 
     // 1. Center Crosshair
     let center = screen.center();
-    let cross_len = 8.0;
-    let cross_stroke = Stroke::new(2.0, Color32::from_rgba_unmultiplied(255, 255, 255, 210));
+    let cross_len = 8.0_f32;
+    let cross_stroke = Stroke::new(2.0_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 210));
     painter.line_segment(
         [
             Pos2::new(center.x - cross_len, center.y),
@@ -68,10 +68,10 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
     );
 
     // 2. Bottom Hotbar (9 slots)
-    let slot_size = 40.0;
-    let hotbar_w = slot_size * 9.0;
-    let hotbar_left = center.x - hotbar_w * 0.5;
-    let hotbar_top = screen.bottom() - slot_size - 12.0;
+    let slot_size = 40.0_f32;
+    let hotbar_w = slot_size * 9.0_f32;
+    let hotbar_left = center.x - hotbar_w * 0.5_f32;
+    let hotbar_top = screen.bottom() - slot_size - 12.0_f32;
 
     let bar_rect = Rect::from_min_size(
         Pos2::new(hotbar_left, hotbar_top),
@@ -93,7 +93,7 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
             r,
             Rounding::ZERO,
             Stroke::new(
-                if selected { 2.5 } else { 1.0 },
+                if selected { 2.5_f32 } else { 1.0_f32 },
                 if selected {
                     Color32::WHITE
                 } else {
@@ -114,10 +114,10 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
     }
 
     // 3. Health, Armor, and Hunger Bars above the hotbar
-    let bar_y = hotbar_top - 16.0;
-    let half_w = hotbar_w * 0.46;
+    let bar_y = hotbar_top - 16.0_f32;
+    let half_w = hotbar_w * 0.46_f32;
 
-    let hp_frac = (state.health / 20.0).clamp(0.0, 1.0);
+    let hp_frac = (state.health / 20.0_f32).clamp(0.0, 1.0);
     draw_status_bar(
         &painter,
         Rect::from_min_size(Pos2::new(hotbar_left, bar_y), Vec2::new(half_w, 10.0)),
@@ -127,7 +127,7 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
     );
 
     if state.armor > 0 {
-        let armor_frac = (state.armor as f32 / 20.0).clamp(0.0, 1.0);
+        let armor_frac = (state.armor as f32 / 20.0_f32).clamp(0.0, 1.0);
         draw_status_bar(
             &painter,
             Rect::from_min_size(
@@ -140,7 +140,7 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
         );
     }
 
-    let hunger_frac = (state.hunger as f32 / 20.0).clamp(0.0, 1.0);
+    let hunger_frac = (state.hunger as f32 / 20.0_f32).clamp(0.0, 1.0);
     draw_status_bar(
         &painter,
         Rect::from_min_size(
@@ -173,7 +173,7 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
             format!("GPU: {}", state.gpu_backend),
         ];
 
-        let mut y = 10.0;
+        let mut y = 10.0_f32;
         for line in lines {
             let text_pos = Pos2::new(10.0, y);
             painter.rect_filled(
@@ -188,7 +188,7 @@ pub fn draw_hud(ctx: &Context, state: &HudState) {
                 FontId::monospace(12.0),
                 Color32::WHITE,
             );
-            y += 18.0;
+            y += 18.0_f32;
         }
     }
 }

@@ -16,7 +16,7 @@ pub const LIGHT_LAYERS: usize = 18;
 /// Number of 4x4x4 biome cells per chunk column in 1.16.5 (`4 * 64 * 4 = 1024`).
 pub const BIOME_ARRAY_LEN: usize = 1024;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct ChunkPos {
     pub x: i32,
     pub z: i32,

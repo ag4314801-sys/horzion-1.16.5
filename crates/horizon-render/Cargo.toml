@@ -1,0 +1,24 @@
+[package]
+name = "horizon-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+horizon-registry = { path = "../horizon-registry" }
+horizon-world = { path = "../horizon-world" }
+bytemuck.workspace = true
+egui.workspace = true
+glam.workspace = true
+image.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+wgpu.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+horizon-protocol = { path = "../horizon-protocol" }

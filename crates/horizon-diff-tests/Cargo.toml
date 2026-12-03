@@ -1,0 +1,12 @@
+[package]
+name = "horizon-diff-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+horizon-physics = { path = "../horizon-physics" }
+horizon-protocol = { path = "../horizon-protocol" }
+horizon-registry = { path = "../horizon-registry" }
+horizon-world = { path = "../horizon-world" }

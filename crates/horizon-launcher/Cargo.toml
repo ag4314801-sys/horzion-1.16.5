@@ -1,0 +1,31 @@
+[package]
+name = "horizon-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "horizon-launcher"
+path = "src/main.rs"
+
+[dependencies]
+horizon-physics = { path = "../horizon-physics" }
+horizon-protocol = { path = "../horizon-protocol" }
+horizon-registry = { path = "../horizon-registry" }
+horizon-render = { path = "../horizon-render" }
+horizon-world = { path = "../horizon-world" }
+
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+glam.workspace = true
+pollster.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+wgpu.workspace = true
+winit.workspace = true

@@ -1,0 +1,58 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/horizon-registry",
+    "crates/horizon-protocol",
+    "crates/horizon-world",
+    "crates/horizon-physics",
+    "crates/horizon-diff-tests",
+    "crates/horizon-render",
+    "crates/horizon-launcher",
+]
+default-members = ["crates/horizon-launcher"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Core & Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Protocol / Crypto / Compression (Phase 2)
+tokio = { version = "1.40", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+flate2 = "1.0"
+aes = "0.8"
+cfb8 = "0.8"
+md-5 = "0.10"
+uuid = { version = "1.10", features = ["serde"] }
+fastnbt = "2.5"
+
+# Math & Parallelism (Phases 2-4)
+glam = "0.29"
+rayon = "1.10"
+parking_lot = "0.12"
+bytemuck = { version = "1.18", features = ["derive"] }
+pollster = "0.4"
+
+# Legacy-Safe Rendering & Launcher UI (Phases 4-5)
+wgpu = { version = "22.1", default-features = false, features = ["dx12", "gles", "wgsl"] }
+winit = "0.30"
+egui = "0.29"
+egui-wgpu = "0.29"
+egui-winit = "0.29"
+image = { version = "0.25", default-features = false, features = ["png"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
